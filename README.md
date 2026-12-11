@@ -33,7 +33,7 @@ Si dejas un dato vacío (`""`), su botón no aparece. Por ejemplo, al rellenar `
 
 ## Lanzamiento (11-12-2026)
 
-Hecho: `enPruebas: false`, sin la línea `noindex` en las páginas, `robots.txt` abierto a los buscadores con `sitemap.xml`, y el archivo `CNAME` con `zarroz.com` (dominio personalizado de GitHub Pages). En GoDaddy solo se cambian los registros de la web (A de `@` y CNAME de `www`), nunca los del correo (MX, SPF y demás).
+Hecho: `enPruebas: false`, sin la línea `noindex` en las páginas, `robots.txt` abierto a los buscadores con `sitemap.xml`, y el archivo `CNAME` con `www.zarroz.com` (dominio personalizado de GitHub Pages). En GoDaddy solo se cambian los registros de la web (A de `@` y CNAME de `www`), nunca los del correo (MX, SPF y demás).
 
 ## Antes de abrir: pedidos cerrados
 
