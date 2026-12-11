@@ -5,15 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Zarroz · Arroces a domicilio en Madrid</title>
   <meta name="description" content="Arroces hechos al momento como en Valencia, con caldo casero, y llevados a tu casa en Madrid en su paella. Paellas de 3 a 8 raciones. Haz tu pedido.">
-  <!-- WEB EN PRUEBAS: impide que Google la indexe. Borrar esta línea al lanzar. -->
-  <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#f5eedc">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" as="image" type="image/webp" href="assets/img/albufera-vertical.webp" media="(max-width: 759px)" fetchpriority="high">
   <link rel="preload" as="image" type="image/webp" href="assets/img/albufera-horizontal.webp" media="(min-width: 760px)" fetchpriority="high">
-  <link rel="stylesheet" href="assets/css/styles.css?v=76">
+  <link rel="stylesheet" href="assets/css/styles.css?v=77">
   <meta property="og:title" content="Zarroz · Sabor a Valencia. Acento de Madrid.">
   <meta property="og:description" content="Arroces a domicilio en Madrid, para anfitriones que quieren estar presentes.">
   <meta property="og:type" content="website">
@@ -21,6 +19,7 @@
 <body>
   <a class="sr-only" href="#carta">Ir a la carta</a>
 
+  <div class="aviso-apertura" data-apertura hidden><span data-apertura-texto>Abrimos el 15 de enero</span></div>
   <div class="aviso-pruebas" data-pruebas hidden>Web en pruebas: los precios y algunos datos son provisionales.</div>
 
   <header class="cabecera">
@@ -35,7 +34,7 @@
           <a href="eventos.html">Eventos</a>
           <a href="#preguntas">Preguntas frecuentes</a>
         </div>
-        <a class="boton" id="cabecera-pedir" href="#carta">Pedir</a>
+        <a class="boton" id="cabecera-pedir" href="#carta" data-texto-cerrado="Ver la carta">Pedir</a>
         <button class="menu__abrir" type="button" aria-expanded="false" aria-controls="menu-enlaces" aria-label="Abrir menú">
           <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M3 7h20M3 13h20M3 19h20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
         </button>
@@ -59,7 +58,7 @@
         <img class="portada__logo" src="assets/img/logo-crema.svg" alt="Zarroz" width="640" height="180">
         <p class="portada__texto">Sabor a Valencia. Acento de Madrid.<br> Arroces a domicilio.</p>
         <div class="portada__acciones">
-          <a class="boton boton--mostaza" href="#carta">Elige tu arroz</a>
+          <a class="boton boton--mostaza" href="#carta" data-texto-cerrado="Descubre la carta">Elige tu arroz</a>
           <a class="boton boton--borde-claro" href="eventos.html">Eventos</a>
         </div>
         <p class="portada__llamar" data-si="telefono" hidden>O llámanos al <a data-tel href="#"></a></p>
@@ -80,7 +79,7 @@
         </div>
         <ol class="pasos-mini">
           <li><span class="ilu" aria-hidden="true" style="-webkit-mask-image:url(assets/img/ilustraciones/mano-limon.svg);mask-image:url(assets/img/ilustraciones/mano-limon.svg)"></span><div><h3>Elige</h3><p>Tu arroz y las raciones: de <span data-min>3</span> a <span data-max>8</span> por paella.</p></div></li>
-          <li><span class="ilu" aria-hidden="true" style="-webkit-mask-image:url(assets/img/ilustraciones/paella.svg);mask-image:url(assets/img/ilustraciones/paella.svg)"></span><div><h3>Pide</h3><p>Por WhatsApp, email o teléfono. Mejor con un día de antelación.</p></div></li>
+          <li><span class="ilu" aria-hidden="true" style="-webkit-mask-image:url(assets/img/ilustraciones/paella.svg);mask-image:url(assets/img/ilustraciones/paella.svg)"></span><div><h3>Pide</h3><p>Por WhatsApp<span data-si="telefono" hidden>, teléfono</span> o email. Mejor con un día de antelación.</p></div></li>
           <li><span class="ilu" aria-hidden="true" style="-webkit-mask-image:url(assets/img/ilustraciones/furgoneta.svg);mask-image:url(assets/img/ilustraciones/furgoneta.svg)"></span><div><h3>Recibe</h3><p>Listo para servir. Pagas en efectivo o con tarjeta al recibirlo.</p></div></li>
           <li><span class="ilu" aria-hidden="true" style="-webkit-mask-image:url(assets/img/ilustraciones/brindis.svg);mask-image:url(assets/img/ilustraciones/brindis.svg)"></span><div><h3>Disfruta</h3><p>Tú, a la sobremesa: recogemos la paella <span data-recogida>entre hora y media y dos horas después de entregarla</span>.</p></div></li>
         </ol>
@@ -93,7 +92,7 @@
         <div>
           <h2 class="titulo">La carta</h2>
           <p class="carta__lema">Cada anfitrión tiene su arroz. ¿Tú cuál eres?</p>
-          <p class="carta__nota"><span data-precio-nota>Precios por ración.</span> Todos los precios llevan el IVA incluido. Cada arroz se hace en su propia paella, de <span data-min>3</span> a <span data-max>8</span> raciones. Para más personas, pide varias paellas.</p>
+          <p class="carta__nota"><span data-con-precios><span data-precio-nota>Precios por ración.</span> Todos los precios llevan el IVA incluido. </span>Cada arroz se hace en su propia paella, de <span data-min>3</span> a <span data-max>8</span> raciones. Para más personas, pide varias paellas.</p>
 
           <nav class="carta__pestanas" role="tablist" aria-label="Apartados de la carta">
             <a href="#c-carne" data-pestana="c-carne">Carne</a>
@@ -131,6 +130,13 @@
         </div>
 
         <aside class="pedido" id="pedido" aria-labelledby="pedido-titulo">
+          <div class="pedido__pronto" data-cerrado hidden>
+            <span class="ilu" aria-hidden="true" style="-webkit-mask-image:url(assets/img/ilustraciones/paella.svg);mask-image:url(assets/img/ilustraciones/paella.svg)"></span>
+            <p class="pedido__pronto-titulo" data-apertura-texto>Abrimos el 15 de enero</p>
+            <p>Muy pronto podrás pedir tu arroz desde aquí. Mientras, elige el tuyo en la carta.</p>
+            <a class="boton boton--borde" data-si="instagram" hidden data-ig href="#">Síguenos en Instagram</a>
+            <p class="pedido__pronto-nota">¿Alguna duda? Escríbenos a <a href="mailto:pedidos@zarroz.com" data-email>pedidos@zarroz.com</a>.</p>
+          </div>
           <h3 class="titulo titulo--peq pedido__titulo" id="pedido-titulo">Tu pedido</h3>
           <a class="pedido__llamar" data-si="telefono" hidden data-tel-box href="#">
             <span class="ilu" aria-hidden="true" style="-webkit-mask-image:url(assets/img/telefono.svg);mask-image:url(assets/img/telefono.svg)"></span>
@@ -238,6 +244,7 @@
     <section class="seccion" id="preguntas">
       <div class="contenedor preguntas">
         <h2 class="titulo">Preguntas frecuentes</h2>
+        <details data-cerrado hidden><summary>¿Cuándo empezáis a repartir?</summary><p><span data-apertura-texto>Abrimos el 15 de enero</span>. Hasta entonces puedes ver la carta y pedirnos presupuesto para un evento a partir de esa fecha. Síguenos en Instagram para no perderte la apertura.</p></details>
         <details><summary>¿De qué tamaño son los arroces?</summary><p>Cada arroz se prepara en su paella, de <span data-min>3</span> a <span data-max>8</span> raciones. Para grupos más grandes, pide varias paellas: del mismo arroz o de arroces distintos.</p></details>
         <details><summary>¿Qué días repartís?</summary><p>Viernes, sábados, domingos y festivos de la Comunidad de Madrid, a mediodía. Si necesitas el arroz otro día, escríbenos a <a href="mailto:pedidos@zarroz.com" data-email>pedidos@zarroz.com</a><span data-si="telefono" hidden> o llámanos al <a data-tel href="#"></a></span> y lo vemos.</p></details>
         <details><summary>¿Con cuánta antelación tengo que pedir?</summary><p>Puedes pedir para el mismo día, aunque te recomendamos hacerlo con un día de antelación.</p></details>
@@ -271,7 +278,7 @@
         <div>
           <h2>La web</h2>
           <ul>
-            <li><a href="#carta">Carta y pedidos</a></li>
+            <li><a href="#carta" data-texto-cerrado="La carta">Carta y pedidos</a></li>
             <li><a href="eventos.html">Eventos</a></li>
             <li><a href="preguntas.html">Preguntas frecuentes</a></li>
           </ul>
@@ -287,7 +294,7 @@
   </footer>
 
 
-  <script src="assets/js/config.js?v=76"></script>
-  <script src="assets/js/app.js?v=76"></script>
+  <script src="assets/js/config.js?v=77"></script>
+  <script src="assets/js/app.js?v=77"></script>
 </body>
 </html>

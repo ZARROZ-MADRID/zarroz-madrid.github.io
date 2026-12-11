@@ -5,13 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Preguntas frecuentes · Zarroz</title>
   <meta name="description" content="Preguntas frecuentes sobre los arroces a domicilio de Zarroz en Madrid: tamaños, antelación, envío, pago, recogida de la paella y alérgenos.">
-  <!-- WEB EN PRUEBAS: impide que Google la indexe. Borrar esta línea al lanzar. -->
-  <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#f5eedc">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/styles.css?v=76">
+  <link rel="stylesheet" href="assets/css/styles.css?v=77">
   <meta property="og:title" content="Zarroz · Sabor a Valencia. Acento de Madrid.">
   <meta property="og:description" content="Arroces a domicilio en Madrid, para anfitriones que quieren estar presentes.">
   <meta property="og:type" content="website">
@@ -19,6 +17,7 @@
 <body>
   <a class="sr-only" href="#preguntas">Ir a las preguntas</a>
 
+  <div class="aviso-apertura" data-apertura hidden><span data-apertura-texto>Abrimos el 15 de enero</span></div>
   <div class="franja-lema">Sabor a Valencia. Acento de Madrid.</div>
   <div class="aviso-pruebas" data-pruebas hidden>Web en pruebas: los precios y algunos datos son provisionales.</div>
 
@@ -34,7 +33,7 @@
           <a href="eventos.html">Eventos</a>
           <a href="preguntas.html">Preguntas frecuentes</a>
         </div>
-        <a class="boton" href="index.html#carta">Pedir</a>
+        <a class="boton" href="index.html#carta" data-texto-cerrado="Ver la carta">Pedir</a>
         <button class="menu__abrir" type="button" aria-expanded="false" aria-controls="menu-enlaces" aria-label="Abrir menú">
           <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M3 7h20M3 13h20M3 19h20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
         </button>
@@ -47,13 +46,14 @@
     <section class="seccion" id="preguntas">
       <div class="contenedor preguntas">
         <h2 class="titulo">Preguntas frecuentes</h2>
+        <details data-cerrado hidden><summary>¿Cuándo empezáis a repartir?</summary><p><span data-apertura-texto>Abrimos el 15 de enero</span>. Hasta entonces puedes ver la carta y pedirnos presupuesto para un evento a partir de esa fecha. Síguenos en Instagram para no perderte la apertura.</p></details>
         <details><summary>¿De qué tamaño son los arroces?</summary><p>Cada arroz se prepara en su paella, de <span data-min>3</span> a <span data-max>8</span> raciones. Para grupos más grandes, pide varias paellas: del mismo arroz o de arroces distintos.</p></details>
         <details><summary>¿Qué días repartís?</summary><p>Viernes, sábados, domingos y festivos de la Comunidad de Madrid, a mediodía. Si necesitas el arroz otro día, escríbenos a <a href="mailto:pedidos@zarroz.com" data-email>pedidos@zarroz.com</a><span data-si="telefono" hidden> o llámanos al <a data-tel href="#"></a></span> y lo vemos.</p></details>
         <details><summary>¿Con cuánta antelación tengo que pedir?</summary><p>Puedes pedir para el mismo día, aunque te recomendamos hacerlo con un día de antelación.</p></details>
         <details><summary>¿Enviáis a todo Madrid?</summary><p>Repartimos en toda la ciudad de Madrid y alrededores, como La Moraleja. El envío es gratis en Hortaleza, Ciudad Lineal, Prosperidad, El Viso, Ventas, Sanchinarro, Las Tablas y Barajas. En el resto cuesta 6 € o 9 € según la distancia. Al escribir tu código postal en el pedido verás el precio exacto.</p></details>
         <details><summary>¿Cómo se paga?</summary><p>Al recibir el pedido, en efectivo o con tarjeta. No hay que pagar nada por adelantado.</p></details>
         <details><summary>¿Cuándo recogéis la paella?</summary><p>Pasamos a recogerla el mismo día, <span data-recogida>entre hora y media y dos horas después de entregarla</span>.</p></details>
-        <details><summary>¿Puedo cancelar mi pedido?</summary><p>Sí. Llámanos al <a data-tel href="#">649 119 997</a> con la mayor antelación posible.</p></details>
+        <details><summary>¿Puedo cancelar mi pedido?</summary><p>Sí. <span data-si="telefono" hidden>Llámanos al <a data-tel href="#"></a></span><span data-sin="telefono" hidden>Escríbenos por <a data-wa href="#">WhatsApp</a> o a <a href="mailto:pedidos@zarroz.com" data-email>pedidos@zarroz.com</a></span> con la mayor antelación posible.</p></details>
         <details><summary>¿Tenéis información sobre alérgenos?</summary><p>Sí. Indícanos en los comentarios del pedido cualquier alergia o intolerancia y te informamos de los alérgenos de cada plato antes de confirmar.</p></details>
       </div>
     </section>
@@ -82,7 +82,7 @@
         <div>
           <h2>La web</h2>
           <ul>
-            <li><a href="index.html#carta">Carta y pedidos</a></li>
+            <li><a href="index.html#carta" data-texto-cerrado="La carta">Carta y pedidos</a></li>
             <li><a href="eventos.html">Eventos</a></li>
             <li><a href="preguntas.html">Preguntas frecuentes</a></li>
           </ul>
@@ -97,7 +97,7 @@
     </div>
   </footer>
 
-  <script src="assets/js/config.js?v=76"></script>
-  <script src="assets/js/app.js?v=76"></script>
+  <script src="assets/js/config.js?v=77"></script>
+  <script src="assets/js/app.js?v=77"></script>
 </body>
 </html>

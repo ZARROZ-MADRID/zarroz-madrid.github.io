@@ -9,11 +9,24 @@
 
 window.ZARROZ = {
   // Aviso amarillo de "web en pruebas". Ponlo en false al lanzar.
-  enPruebas: true,
+  enPruebas: false,
+
+  // ---- Antes de abrir ----
+  // "pedidosAbiertos": false = se ve la carta, pero no se puede pedir (sin botones + y −
+  //   ni formulario), y arriba sale el aviso. El día que abráis, ponlo en true.
+  // "aviso": el texto de la franja de arriba y del recuadro del pedido.
+  // "fecha": el día de apertura (AAAA-MM-DD). Hasta entonces, los eventos solo se piden desde ese día.
+  // "mostrarPrecios": false oculta los precios de la carta (mientras no estén los definitivos).
+  apertura: {
+    pedidosAbiertos: false,
+    aviso: "Abrimos el 15 de enero",
+    fecha: "2027-01-15",
+    mostrarPrecios: false
+  },
 
   // ---- Contacto ----
   email: "pedidos@zarroz.com",
-  telefono: "649 119 997",   // Ejemplo: "600 000 000"
+  telefono: "",   // Vacío = no se muestra en la web. Pon aquí el número nuevo cuando lo tengáis. Ejemplo: "600 000 000"
   whatsapp: "34649119997",    // Solo números con prefijo, sin + ni espacios. Ejemplo: "34600000000"
   instagram: "https://www.instagram.com/_zarroz_/",       // Ejemplo: "https://www.instagram.com/zarroz"
 

@@ -31,9 +31,17 @@ Si dejas un dato vacío (`""`), su botón no aparece. Por ejemplo, al rellenar `
 - [ ] Licencias web de Guaro y Futura PT (o quedarse con las gratuitas).
 - [ ] Crear el alias pedidos@zarroz.com y probar que llegan los correos.
 
-## Día del lanzamiento
+## Lanzamiento (11-12-2026)
 
-1. `config.js`: poner `enPruebas: false`.
-2. Borrar la línea `<meta name="robots" content="noindex, nofollow">` de las cuatro páginas HTML.
-3. Cambiar `robots.txt` para permitir buscadores.
-4. Conectar el dominio zarroz.com (GitHub Pages + DNS en GoDaddy, sin tocar los registros de correo).
+Hecho: `enPruebas: false`, sin la línea `noindex` en las páginas, `robots.txt` abierto a los buscadores con `sitemap.xml`, y el archivo `CNAME` con `zarroz.com` (dominio personalizado de GitHub Pages). En GoDaddy solo se cambian los registros de la web (A de `@` y CNAME de `www`), nunca los del correo (MX, SPF y demás).
+
+## Antes de abrir: pedidos cerrados
+
+En `config.js` → `apertura`:
+
+- `pedidosAbiertos: false`: se ve la carta, pero sin botones + y − ni formulario; arriba sale la franja con el aviso y el panel del pedido dice cuándo abrimos. Los botones que invitan a pedir cambian de texto (atributo `data-texto-cerrado` en el HTML).
+- `aviso`: el texto de la franja (ahora «Abrimos el 15 de enero»).
+- `fecha`: hasta ese día, en Eventos solo se puede pedir presupuesto para fechas desde la apertura.
+- `mostrarPrecios: false`: oculta los precios mientras no estén los definitivos.
+
+**El día de la apertura:** poner `pedidosAbiertos: true` y, con los precios reales, `mostrarPrecios: true`. Si hay teléfono nuevo, escribirlo en `telefono` (y en `whatsapp`) y vuelve a salir en toda la web.

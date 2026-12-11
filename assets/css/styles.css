@@ -739,3 +739,23 @@ body::before {
 .casilla--pedido { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; font-weight: 400; cursor: pointer; padding: 6px 0; min-height: 44px; }
 .casilla--pedido input { width: 20px; height: 20px; min-height: 0; margin: 1px 0 0; flex: none; accent-color: var(--teja, #782515); }
 .pedido__iva { font-size: .72em; font-weight: 400; color: var(--texto-suave); white-space: nowrap; }
+
+/* =========================================================
+   Antes de abrir (config.js → apertura) · 11-12-2026
+   ========================================================= */
+.aviso-apertura {
+  background: var(--teja); color: var(--crema); text-align: center;
+  font: 800 1.05rem/1.2 var(--f-titulos); letter-spacing: .14em; text-transform: uppercase;
+  padding: 10px var(--pad);
+}
+@media (min-width: 760px) { .aviso-apertura { font-size: 1.2rem; padding: 12px var(--pad); } }
+.pedido--cerrado { text-align: center; padding: 30px 26px 26px; }
+.pedido__pronto .ilu { width: 84px; margin: 0 auto 14px; color: var(--teja); }
+.pedido__pronto-titulo {
+  font: 800 1.7rem/1.1 var(--f-titulos); letter-spacing: .06em; text-transform: uppercase;
+  color: var(--teja); margin: 0 0 .5em;
+}
+.pedido__pronto p { margin: 0 0 1em; }
+.pedido__pronto .boton { margin: 4px 0 18px; }
+.pedido__pronto-nota { font-size: .95rem; color: var(--texto-suave); }
+.pedido__pronto-nota a { overflow-wrap: anywhere; }

@@ -5,13 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Eventos · Zarroz · Arroces para celebraciones en Madrid</title>
   <meta name="description" content="Arroces para cumpleaños, comidas de empresa y celebraciones en Madrid: entrega en paella, show cooking o menú completo. Pide presupuesto sin compromiso.">
-  <!-- WEB EN PRUEBAS: impide que Google la indexe. Borrar esta línea al lanzar. -->
-  <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#f5eedc">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/styles.css?v=76">
+  <link rel="stylesheet" href="assets/css/styles.css?v=77">
   <meta property="og:title" content="Zarroz · Sabor a Valencia. Acento de Madrid.">
   <meta property="og:description" content="Arroces a domicilio en Madrid, para anfitriones que quieren estar presentes.">
   <meta property="og:type" content="website">
@@ -19,6 +17,7 @@
 <body>
   <a class="sr-only" href="#evento-form">Ir al formulario</a>
 
+  <div class="aviso-apertura" data-apertura hidden><span data-apertura-texto>Abrimos el 15 de enero</span></div>
   <div class="franja-lema">Sabor a Valencia. Acento de Madrid.</div>
   <div class="aviso-pruebas" data-pruebas hidden>Web en pruebas: los precios y algunos datos son provisionales.</div>
 
@@ -34,7 +33,7 @@
           <a href="eventos.html">Eventos</a>
           <a href="preguntas.html">Preguntas frecuentes</a>
         </div>
-        <a class="boton" href="index.html#carta">Pedir</a>
+        <a class="boton" href="index.html#carta" data-texto-cerrado="Ver la carta">Pedir</a>
         <button class="menu__abrir" type="button" aria-expanded="false" aria-controls="menu-enlaces" aria-label="Abrir menú">
           <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M3 7h20M3 13h20M3 19h20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
         </button>
@@ -132,7 +131,7 @@
         <div>
           <h2>La web</h2>
           <ul>
-            <li><a href="index.html#carta">Carta y pedidos</a></li>
+            <li><a href="index.html#carta" data-texto-cerrado="La carta">Carta y pedidos</a></li>
             <li><a href="eventos.html">Eventos</a></li>
             <li><a href="preguntas.html">Preguntas frecuentes</a></li>
           </ul>
@@ -147,7 +146,7 @@
     </div>
   </footer>
 
-  <script src="assets/js/config.js?v=76"></script>
-  <script src="assets/js/app.js?v=76"></script>
+  <script src="assets/js/config.js?v=77"></script>
+  <script src="assets/js/app.js?v=77"></script>
 </body>
 </html>

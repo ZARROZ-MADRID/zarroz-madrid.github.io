@@ -44,6 +44,23 @@
     $$("[data-tel-box]").forEach(function (a) { a.href = telHref; });
     $$("[data-tel-texto]").forEach(function (e) { e.textContent = "Llámanos al " + C.telefono; });
   }
+  ["telefono", "whatsapp", "instagram"].forEach(function (k) {
+    if (!C[k]) $$('[data-sin="' + k + '"]').forEach(function (e) { e.hidden = false; });
+  });
+
+  /* ---------- Antes de abrir (config.js → apertura) ----------
+     Con los pedidos cerrados: franja con el aviso arriba, carta sin botones ni formulario
+     y los textos de los botones que invitan a pedir cambiados por los de «data-texto-cerrado». */
+  var AP = C.apertura || {};
+  var ABIERTO = AP.pedidosAbiertos !== false;
+  var PRECIOS = AP.mostrarPrecios !== false;
+  if (!ABIERTO) {
+    if (AP.aviso) $$("[data-apertura-texto]").forEach(function (e) { e.textContent = AP.aviso; });
+    $$("[data-apertura], [data-cerrado]").forEach(function (e) { e.hidden = false; });
+    $$("[data-texto-cerrado]").forEach(function (e) { e.textContent = e.getAttribute("data-texto-cerrado"); });
+  }
+  if (!PRECIOS) $$("[data-con-precios]").forEach(function (e) { e.hidden = true; });
+
   if (C.whatsapp) $$("[data-wa]").forEach(function (a) { a.href = "https://wa.me/" + C.whatsapp; a.target = "_blank"; a.rel = "noopener"; });
   if (C.instagram) {
     $$("[data-ig]").forEach(function (a) { a.href = C.instagram; a.target = "_blank"; a.rel = "noopener"; });
@@ -129,6 +146,9 @@
     var tipoEv = (location.search.match(/[?&]tipo=(empresa|celebracion)/) || [])[1];
     if (tipoEv && !$("#f-ev-notas").value) $("#f-ev-notas").value = tipoEv === "empresa" ? "Evento de empresa. " : "Celebración. ";
     var evFecha = $("#f-ev-fecha"); var hoyEv = new Date(); hoyEv.setMinutes(hoyEv.getMinutes() - hoyEv.getTimezoneOffset()); evFecha.min = hoyEv.toISOString().slice(0, 10);
+    // Antes de abrir, los eventos solo pueden ser desde el día de apertura
+    var evDesdeApertura = !ABIERTO && AP.fecha && AP.fecha > evFecha.min;
+    if (evDesdeApertura) evFecha.min = AP.fecha;
 
     function evDatos() {
       var o = {};
@@ -141,7 +161,7 @@
       faltan.forEach(function (i) { i.setAttribute("aria-invalid", "true"); });
       var errores = [];
       if (faltan.length) errores.push("Completa: " + faltan.map(function (i) { return $('label[for="' + i.id + '"]').textContent.toLowerCase(); }).join(", ") + ".");
-      if (evFecha.value && evFecha.value < evFecha.min) { evFecha.setAttribute("aria-invalid", "true"); errores.push("La fecha no puede ser anterior a hoy."); }
+      if (evFecha.value && evFecha.value < evFecha.min) { evFecha.setAttribute("aria-invalid", "true"); errores.push(evDesdeApertura ? (AP.aviso || "Todavía no hemos abierto") + ": elige una fecha a partir de ese día." : "La fecha no puede ser anterior a hoy."); }
       evError.hidden = !errores.length;
       evError.textContent = errores.join(" ");
       if (faltan.length) faltan[0].focus();
@@ -325,11 +345,11 @@
     pedido[k] = { nombre: a.nombre, precio: a.precio, cantidad: 0, tipo: "arroz", icono: a.icono };
     var li = document.createElement("li");
     li.className = "plato"; li.dataset.fila = k;
-    var info = [a.descripcion ? esc(a.descripcion) : "", precioUnico === null ? '<span class="plato__precio">' + euros(a.precio) + " / ración</span>" : ""].filter(Boolean).join(" · ");
+    var info = [a.descripcion ? esc(a.descripcion) : "", precioUnico === null && PRECIOS ? '<span class="plato__precio">' + euros(a.precio) + " / ración</span>" : ""].filter(Boolean).join(" · ");
     li.innerHTML = '<div class="plato__cuerpo">' + icono(a.icono) + '<div>' + (a.etiqueta ? '<span class="plato__etiqueta">' + esc(a.etiqueta) + '</span>' : "") +
       '<p class="plato__nombre">' + esc(a.nombre) + '</p>' + (a.anfitrion ? '<p class="plato__anfitrion">' + esc(a.anfitrion) + '</p>' : "") + (info ? '<p class="plato__info">' + info + '</p>' : "") + '</div></div>' +
-      '<div class="plato__opciones"><div class="opcion opcion--arroz">' + contador(k, "Raciones de " + esc(a.nombre)) +
-      '<span class="opcion__min" data-min-de="' + k + '">Mín. ' + MIN + ' raciones</span></div></div>';
+      (ABIERTO ? '<div class="plato__opciones"><div class="opcion opcion--arroz">' + contador(k, "Raciones de " + esc(a.nombre)) +
+      '<span class="opcion__min" data-min-de="' + k + '">Mín. ' + MIN + ' raciones</span></div></div>' : "");
     lista.appendChild(li);
   }
   (C.arroces || []).forEach(function (a, i) {
@@ -352,17 +372,17 @@
         var k = prefijo + i + "_" + j;
         var nombre = e.opciones.length > 1 ? e.nombre + " (" + o.nombre.toLowerCase() + ")" : e.nombre;
         pedido[k] = { nombre: nombre, precio: o.precio, cantidad: 0, tipo: "entrante", icono: e.icono, detalle: o.detalle || e.nota || "" };
-        precios.push(e.opciones.length > 1 ? o.nombre + (o.detalle ? " (" + o.detalle + ")" : "") + " " + euros(o.precio) : euros(o.precio));
+        precios.push(e.opciones.length > 1 ? o.nombre + (o.detalle ? " (" + o.detalle + ")" : "") + (PRECIOS ? " " + euros(o.precio) : "") : (PRECIOS ? euros(o.precio) : ""));
         opts += '<div class="opcion" data-fila="' + k + '">' +
           (e.opciones.length > 1 ? '<span class="opcion__etiqueta">' + esc(o.nombre) + '</span>' : "") +
           contador(k, esc(nombre)) + "</div>";
       });
       // Con un solo tamaño, el precio va al final, como en los arroces: «4 unidades · 6 €»
       var info = e.opciones.length > 1 ? precios.join(", ") + (e.nota ? " · " + esc(e.nota) : "")
-        : (e.nota ? esc(e.nota) + " · " : "") + precios[0];
+        : [e.nota ? esc(e.nota) : "", precios[0]].filter(Boolean).join(" · ");
       li.innerHTML = '<div class="plato__cuerpo">' + icono(e.icono) + '<div>' + (e.grupos ? '<p class="plato__anfitrion">Para acompañar</p>' : "") +
-        '<p class="plato__nombre">' + esc(e.nombre) + '</p><p class="plato__info">' + info + '</p></div></div>' +
-        '<div class="plato__opciones">' + opts + "</div>";
+        '<p class="plato__nombre">' + esc(e.nombre) + '</p>' + (info ? '<p class="plato__info">' + info + '</p>' : "") + '</div></div>' +
+        (ABIERTO ? '<div class="plato__opciones">' + opts + "</div>" : "");
       listas.forEach(function (l, n) { l.appendChild(n ? li.cloneNode(true) : li); });
     });
   }
@@ -397,6 +417,14 @@
   if (grupos.length) {
     $("#carta").classList.add("carta--filtrada");
     mostrarApartado(grupos[0].id);
+  }
+
+  if (!ABIERTO) {
+    $$("#pedido > *").forEach(function (el) { if (!el.classList.contains("pedido__pronto")) el.hidden = true; });
+    $("#pedido").classList.add("pedido--cerrado");
+    $("#pedido").removeAttribute("aria-labelledby");
+    $("#pedido").setAttribute("aria-label", AP.aviso || "Próximamente");
+    return;
   }
 
   function cambiar(k, delta) {
