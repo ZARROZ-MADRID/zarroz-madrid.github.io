@@ -29,6 +29,7 @@ window.ZARROZ = {
   telefono: "",   // Vacío = no se muestra en la web. Pon aquí el número nuevo cuando lo tengáis. Ejemplo: "600 000 000"
   whatsapp: "34649119997",    // Solo números con prefijo, sin + ni espacios. Ejemplo: "34600000000"
   instagram: "https://www.instagram.com/_zarroz_/",       // Ejemplo: "https://www.instagram.com/zarroz"
+  direccion: "Calle Tumaco, 16, 28027 Madrid",   // Sale en el pie, con enlace a Google Maps. Vacío "" = no sale.
 
   // ---- Botón de WhatsApp siempre visible (abajo a la derecha) ----
   // "mostrar": true para que salga, false para quitarlo.

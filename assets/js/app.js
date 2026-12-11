@@ -35,7 +35,7 @@
   $$("[data-anio]").forEach(function (e) { e.textContent = new Date().getFullYear(); });
   $$("[data-email]").forEach(function (a) { a.href = "mailto:" + C.email; a.textContent = C.email; });
   $$("[data-email-grupo]").forEach(function (a) { a.href = "mailto:" + C.email + "?subject=" + encodeURIComponent("Pedido para un grupo"); });
-  ["telefono", "whatsapp", "instagram"].forEach(function (k) {
+  ["telefono", "whatsapp", "instagram", "direccion"].forEach(function (k) {
     if (C[k]) $$('[data-si="' + k + '"]').forEach(function (e) { e.hidden = false; });
   });
   var telHref = C.telefono ? "tel:" + (C.telefono.trim().charAt(0) === "+" ? "" : "+34") + C.telefono.replace(/[^\d+]/g, "") : "";
@@ -61,6 +61,11 @@
   }
   if (!PRECIOS) $$("[data-con-precios]").forEach(function (e) { e.hidden = true; });
 
+  if (C.direccion) $$("[data-direccion]").forEach(function (a) {
+    a.textContent = C.direccion;
+    a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Zarroz, " + C.direccion);
+    a.target = "_blank"; a.rel = "noopener";
+  });
   if (C.whatsapp) $$("[data-wa]").forEach(function (a) { a.href = "https://wa.me/" + C.whatsapp; a.target = "_blank"; a.rel = "noopener"; });
   if (C.instagram) {
     $$("[data-ig]").forEach(function (a) { a.href = C.instagram; a.target = "_blank"; a.rel = "noopener"; });
