@@ -115,11 +115,24 @@ window.ZARROZ = {
                        "28040", "28041", "28044", "28045", "28047", "28048", "28049", "28051", "28052", "28053", "28054"] }
   ],
 
+  // ---- Precio del envío por distancia ----
+  // Fuera de la zona gratis, el envío se cobra según la distancia en línea recta desde el local
+  // ("origen", calle Tumaco 16). "hastaKm": hasta cuántos km vale cada precio; el último vale para el resto.
+  // Solo se reparte en los códigos postales de la lista "envio" (si un CP no está, la web dice que no llegamos).
+  // Si la web no consigue situar la dirección, el envío sale "a confirmar" y se lo decís al confirmar el pedido.
+  envioPorDistancia: {
+    origen: [40.44511, -3.63508],
+    tramos: [
+      { hastaKm: 8, precio: 6 },
+      { hastaKm: 999, precio: 9 }
+    ]
+  },
+
   // ---- Zona de envío gratis (dibujada en el mapa) ----
   // Si la dirección del cliente cae dentro de este contorno, el envío es gratis; si no, se cobra
   // según el código postal (lista de arriba). La web localiza la dirección con CartoCiudad
-  // (servicio público del Instituto Geográfico Nacional), pero solo en los códigos postales de "cps",
-  // que son los que tocan la zona. Si no la encuentra, el envío sale "a confirmar".
+  // (servicio público del Instituto Geográfico Nacional). En los códigos postales de "cps", que son
+  // los que tocan la zona, si no la encuentra el envío sale "a confirmar".
   // "barrios" es el texto que se enseña al cliente. "poligono": puntos [latitud, longitud] del contorno (la zona roja del mapa, con 60 m de margen).
   zonaGratis: {
     barrios: "Quinta de los Molinos, Conde Orgaz, Piovera y Palomas",

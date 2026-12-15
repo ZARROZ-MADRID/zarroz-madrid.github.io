@@ -465,23 +465,37 @@
      dirección con CartoCiudad (IGN) y viendo si cae dentro del contorno dibujado. */
   var cpEl = $("#f-cp"), dirEl = $("#f-dir");
   var ZG = C.zonaGratis || null;
-  var geo = { clave: "", estado: "" };   // estado: "buscando" | "dentro" | "fuera" | "error"
+  var PD = C.envioPorDistancia || null;
+  var geo = { clave: "", estado: "", km: null };   // estado: "buscando" | "dentro" | "fuera" | "error"
   function envioPorCp(cp) {
     for (var i = 0; i < (C.envio || []).length; i++) if (C.envio[i].cps.indexOf(cp) >= 0) return C.envio[i].precio;
     return null;
   }
   function claveGeo() { return (dirEl ? dirEl.value.trim().toLowerCase() : "") + "|" + cpEl.value.trim(); }
   function tocaZona(cp) { return !!(ZG && ZG.poligono && ZG.poligono.length > 2 && (ZG.cps || []).indexOf(cp) >= 0); }
+  // Se localiza la dirección si toca la zona gratis o si el precio va por distancia (y repartimos en ese CP)
+  function hayQueLocalizar(cp) { return tocaZona(cp) || !!(PD && PD.origen && (PD.tramos || []).length && envioPorCp(cp) !== null); }
+  function kmDesdeLocal(lat, lng) {
+    var o = PD.origen, R = 6371, r = Math.PI / 180;
+    var dLat = (lat - o[0]) * r, dLng = (lng - o[1]) * r;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(o[0] * r) * Math.cos(lat * r) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
+  function precioPorKm(km) {
+    var t = PD.tramos;
+    for (var i = 0; i < t.length; i++) if (km <= t[i].hastaKm) return t[i].precio;
+    return t[t.length - 1].precio;
+  }
   function envioDe(cp) {
     cp = (cp || "").trim();
     if (!/^\d{5}$/.test(cp)) return undefined;
     var base = envioPorCp(cp);
-    if (!tocaZona(cp)) return base;
-    if (geo.clave === claveGeo()) {
-      if (geo.estado === "dentro") return 0;
-      if (geo.estado === "fuera") return base;
-    }
-    return "?";
+    if (base === null && !tocaZona(cp)) return null;
+    var listo = geo.clave === claveGeo();
+    if (listo && geo.estado === "dentro") return 0;
+    if (listo && geo.estado === "fuera") return PD && geo.km !== null ? precioPorKm(geo.km) : base;
+    if (!hayQueLocalizar(cp)) return base;   // sin cálculo por distancia: precio por código postal
+    return "?";                              // aún sin localizar o no encontrada: a confirmar
   }
   function precioEnvio(e) { return e === "?" ? "A confirmar" : e === 0 ? "Gratis" : euros(e); }
   function sumaEnvio(e) { return typeof e === "number" ? e : 0; }
@@ -497,20 +511,22 @@
   function buscarDireccion() {
     clearTimeout(geoTimer);
     var cp = cpEl.value.trim(), dir = dirEl ? dirEl.value.trim() : "", clave = claveGeo();
-    if (!/^\d{5}$/.test(cp) || !tocaZona(cp) || dir.length < 5) return;
+    if (!/^\d{5}$/.test(cp) || !hayQueLocalizar(cp) || dir.length < 5) return;
     if (geo.clave === clave && geo.estado !== "error") return;
-    geo = { clave: clave, estado: "buscando" };
+    geo = { clave: clave, estado: "buscando", km: null };
     geoTimer = setTimeout(function () {
       var n = "zarrozGeo" + (++geoN), s = document.createElement("script"), hecho = false;
-      function fin(estado) {
+      function fin(estado, km) {
         if (hecho) return; hecho = true;
         try { delete window[n]; } catch (e) { window[n] = undefined; }
         if (s.parentNode) s.parentNode.removeChild(s);
-        if (geo.clave === clave) { geo.estado = estado; pintar(); }
+        if (geo.clave === clave) { geo.estado = estado; geo.km = typeof km === "number" ? km : null; pintar(); }
       }
       window[n] = function (r) {
         var ok = r && typeof r.lat === "number" && typeof r.lng === "number" && r.lat !== 0;
-        fin(ok ? (dentroDeZona(r.lat, r.lng) ? "dentro" : "fuera") : "error");
+        if (!ok) return fin("error");
+        var dentro = ZG && ZG.poligono && ZG.poligono.length > 2 && dentroDeZona(r.lat, r.lng);
+        fin(dentro ? "dentro" : "fuera", PD && PD.origen ? kmDesdeLocal(r.lat, r.lng) : null);
       };
       s.onerror = function () { fin("error"); };
       setTimeout(function () { fin("error"); }, 8000);
@@ -579,11 +595,12 @@
     $("#pedido-subtotal-fila").hidden = !conEnvio;
     $("#pedido-envio-fila").hidden = !conEnvio;
     $("#pedido-subtotal").textContent = euros(t);
-    $("#pedido-envio-precio").textContent = conEnvio ? (env === "?" && geo.estado === "buscando" ? "Calculando…" : precioEnvio(env)) : "";
-    $("#pedido-envio").textContent = env === "?" ? "Envío " + zonaTxt + "; si no, 6 € o 9 €. Te lo confirmamos con el pedido."
-      : conEnvio ? (env === 0 ? "Envío gratis: estás en nuestra zona." : "Envío al " + cp + ".")
+    var calculando = geo.estado === "buscando" && geo.clave === claveGeo();
+    $("#pedido-envio-precio").textContent = conEnvio ? (calculando ? "Calculando…" : precioEnvio(env)) : "";
+    $("#pedido-envio").textContent = env === "?" ? "Envío " + zonaTxt + "; si no, 6 € o 9 € según la distancia. Te lo confirmamos con el pedido."
+      : conEnvio ? (env === 0 ? "Envío gratis: estás en nuestra zona." : "Envío a tu dirección.")
       : env === null ? "De momento no repartimos en el " + cp + "."
-      : "Envío " + zonaTxt + ". En el resto, 6 € o 9 € según tu código postal.";
+      : "Envío " + zonaTxt + ". En el resto, 6 € o 9 € según la distancia.";
     var aviso = $("#cp-aviso");
     aviso.className = "campo__aviso" + (env === 0 ? " campo__aviso--ok" : env === null ? " campo__aviso--no" : "");
     aviso.textContent = env === "?" ? (geo.estado === "buscando" ? "Buscando tu dirección…"
