@@ -107,13 +107,57 @@ window.ZARROZ = {
   // Precio de envío y códigos postales de cada zona.
   // Si un código postal no aparece en ninguna zona, la web avisa de que no repartimos allí.
   envio: [
-    { precio: 0, cps: ["28002", "28016", "28017", "28027", "28033", "28037", "28042", "28043", "28050"] },
-    { precio: 6, cps: ["28001", "28003", "28006", "28007", "28009", "28010", "28020", "28022", "28028", "28029",
-                       "28030", "28036", "28039", "28046", "28055", "28109"] },
+    { precio: 6, cps: ["28001", "28002", "28003", "28006", "28007", "28009", "28010", "28016", "28017", "28020",
+                       "28022", "28027", "28028", "28029", "28030", "28033", "28036", "28037", "28039", "28042",
+                       "28043", "28046", "28050", "28055", "28109"] },
     { precio: 9, cps: ["28004", "28005", "28008", "28011", "28012", "28013", "28014", "28015", "28018", "28019",
                        "28021", "28023", "28024", "28025", "28026", "28031", "28032", "28034", "28035", "28038",
                        "28040", "28041", "28044", "28045", "28047", "28048", "28049", "28051", "28052", "28053", "28054"] }
   ],
+
+  // ---- Zona de envío gratis (dibujada en el mapa) ----
+  // Si la dirección del cliente cae dentro de este contorno, el envío es gratis; si no, se cobra
+  // según el código postal (lista de arriba). La web localiza la dirección con CartoCiudad
+  // (servicio público del Instituto Geográfico Nacional), pero solo en los códigos postales de "cps",
+  // que son los que tocan la zona. Si no la encuentra, el envío sale "a confirmar".
+  // "barrios" es el texto que se enseña al cliente. "poligono": puntos [latitud, longitud] del contorno (la zona roja del mapa, con 60 m de margen).
+  zonaGratis: {
+    barrios: "Quinta de los Molinos, Conde Orgaz, Piovera y Palomas",
+    cps: ["28017", "28022", "28027", "28033", "28037", "28042", "28043"],
+    poligono: [
+      [40.45015, -3.65401],
+      [40.45171, -3.65223],
+      [40.45329, -3.64807],
+      [40.45607, -3.64565],
+      [40.46127, -3.63991],
+      [40.4619, -3.63788],
+      [40.46214, -3.63509],
+      [40.46315, -3.63483],
+      [40.46369, -3.63345],
+      [40.46395, -3.62374],
+      [40.4634, -3.62136],
+      [40.46046, -3.61756],
+      [40.45494, -3.60719],
+      [40.45262, -3.6046],
+      [40.45124, -3.60374],
+      [40.45013, -3.60387],
+      [40.4483, -3.60548],
+      [40.44584, -3.60859],
+      [40.44492, -3.61194],
+      [40.44323, -3.6138],
+      [40.44045, -3.61892],
+      [40.43928, -3.62577],
+      [40.43913, -3.62888],
+      [40.4369, -3.63918],
+      [40.43562, -3.64052],
+      [40.4367, -3.64068],
+      [40.43671, -3.64211],
+      [40.43945, -3.64283],
+      [40.44301, -3.64832],
+      [40.44679, -3.6519],
+      [40.44776, -3.65375]
+    ]
+  },
 
   // ---- Carta: arroces (precio por ración) ----
   // "grupo" decide en qué apartado sale: "carne", "marisco" o "temporada".

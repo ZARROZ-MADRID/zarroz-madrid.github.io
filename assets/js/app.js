@@ -458,15 +458,68 @@
   }
   function total() { return lineas().reduce(function (s, p) { return s + p.precio * p.cantidad; }, 0); }
 
-  // Envío según código postal: número = precio, null = no repartimos, undefined = aún sin CP válido
-  var cpEl = $("#f-cp");
-  function envioDe(cp) {
-    cp = (cp || "").trim();
-    if (!/^\d{5}$/.test(cp)) return undefined;
+  /* ---------- Envío ----------
+     envioDe(cp) devuelve: número = precio, null = no repartimos, undefined = aún sin CP válido,
+     "?" = a confirmar (la dirección está en un código postal que toca la zona gratis y aún no se ha
+     podido situar en el mapa). La zona gratis (config.js → zonaGratis) se comprueba localizando la
+     dirección con CartoCiudad (IGN) y viendo si cae dentro del contorno dibujado. */
+  var cpEl = $("#f-cp"), dirEl = $("#f-dir");
+  var ZG = C.zonaGratis || null;
+  var geo = { clave: "", estado: "" };   // estado: "buscando" | "dentro" | "fuera" | "error"
+  function envioPorCp(cp) {
     for (var i = 0; i < (C.envio || []).length; i++) if (C.envio[i].cps.indexOf(cp) >= 0) return C.envio[i].precio;
     return null;
   }
-  function precioEnvio(e) { return e === 0 ? "Gratis" : euros(e); }
+  function claveGeo() { return (dirEl ? dirEl.value.trim().toLowerCase() : "") + "|" + cpEl.value.trim(); }
+  function tocaZona(cp) { return !!(ZG && ZG.poligono && ZG.poligono.length > 2 && (ZG.cps || []).indexOf(cp) >= 0); }
+  function envioDe(cp) {
+    cp = (cp || "").trim();
+    if (!/^\d{5}$/.test(cp)) return undefined;
+    var base = envioPorCp(cp);
+    if (!tocaZona(cp)) return base;
+    if (geo.clave === claveGeo()) {
+      if (geo.estado === "dentro") return 0;
+      if (geo.estado === "fuera") return base;
+    }
+    return "?";
+  }
+  function precioEnvio(e) { return e === "?" ? "A confirmar" : e === 0 ? "Gratis" : euros(e); }
+  function sumaEnvio(e) { return typeof e === "number" ? e : 0; }
+  function dentroDeZona(lat, lng) {   // punto en polígono (ray casting)
+    var pts = ZG.poligono, dentro = false;
+    for (var i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      var yi = pts[i][0], xi = pts[i][1], yj = pts[j][0], xj = pts[j][1];
+      if (((yi > lat) !== (yj > lat)) && (lng < (xj - xi) * (lat - yi) / (yj - yi) + xi)) dentro = !dentro;
+    }
+    return dentro;
+  }
+  var geoTimer = null, geoN = 0;
+  function buscarDireccion() {
+    clearTimeout(geoTimer);
+    var cp = cpEl.value.trim(), dir = dirEl ? dirEl.value.trim() : "", clave = claveGeo();
+    if (!/^\d{5}$/.test(cp) || !tocaZona(cp) || dir.length < 5) return;
+    if (geo.clave === clave && geo.estado !== "error") return;
+    geo = { clave: clave, estado: "buscando" };
+    geoTimer = setTimeout(function () {
+      var n = "zarrozGeo" + (++geoN), s = document.createElement("script"), hecho = false;
+      function fin(estado) {
+        if (hecho) return; hecho = true;
+        try { delete window[n]; } catch (e) { window[n] = undefined; }
+        if (s.parentNode) s.parentNode.removeChild(s);
+        if (geo.clave === clave) { geo.estado = estado; pintar(); }
+      }
+      window[n] = function (r) {
+        var ok = r && typeof r.lat === "number" && typeof r.lng === "number" && r.lat !== 0;
+        fin(ok ? (dentroDeZona(r.lat, r.lng) ? "dentro" : "fuera") : "error");
+      };
+      s.onerror = function () { fin("error"); };
+      setTimeout(function () { fin("error"); }, 8000);
+      s.src = "https://www.cartociudad.es/geocoder/api/geocoder/findJsonp?q=" +
+        encodeURIComponent(dir + ", " + cp + " Madrid") + "&callback=" + n;
+      document.head.appendChild(s);
+    }, 700);
+    pintar();
+  }
 
   $$("[data-sugerir]").forEach(function (a) {
     a.addEventListener("click", function (ev) {
@@ -521,20 +574,25 @@
     $("#pedido-continuar").hidden = !ls.length || paso === 2;
     $("#pedido-form").hidden = !ls.length || paso === 1;
     $("#pedido-seguir").setAttribute("aria-expanded", paso === 2 ? "true" : "false");
-    var cp = cpEl.value.trim(), env = envioDe(cp), conEnvio = typeof env === "number";
+    var cp = cpEl.value.trim(), env = envioDe(cp), conEnvio = typeof env === "number" || env === "?";
+    var zonaTxt = ZG && ZG.barrios ? "gratis en " + ZG.barrios : "gratis en nuestra zona";
     $("#pedido-subtotal-fila").hidden = !conEnvio;
     $("#pedido-envio-fila").hidden = !conEnvio;
     $("#pedido-subtotal").textContent = euros(t);
-    $("#pedido-envio-precio").textContent = conEnvio ? precioEnvio(env) : "";
-    $("#pedido-envio").textContent = conEnvio ? "Envío al " + cp + "." : env === null
-      ? "De momento no repartimos en el " + cp + "."
-      : "Más el envío: gratis, 6 € o 9 € según tu código postal.";
+    $("#pedido-envio-precio").textContent = conEnvio ? (env === "?" && geo.estado === "buscando" ? "Calculando…" : precioEnvio(env)) : "";
+    $("#pedido-envio").textContent = env === "?" ? "Envío " + zonaTxt + "; si no, 6 € o 9 €. Te lo confirmamos con el pedido."
+      : conEnvio ? (env === 0 ? "Envío gratis: estás en nuestra zona." : "Envío al " + cp + ".")
+      : env === null ? "De momento no repartimos en el " + cp + "."
+      : "Envío " + zonaTxt + ". En el resto, 6 € o 9 € según tu código postal.";
     var aviso = $("#cp-aviso");
-    aviso.className = "campo__aviso" + (conEnvio ? " campo__aviso--ok" : env === null ? " campo__aviso--no" : "");
-    aviso.textContent = conEnvio ? (env === 0 ? "✓ Envío gratis a tu zona" : "Envío a tu zona: " + euros(env))
+    aviso.className = "campo__aviso" + (env === 0 ? " campo__aviso--ok" : env === null ? " campo__aviso--no" : "");
+    aviso.textContent = env === "?" ? (geo.estado === "buscando" ? "Buscando tu dirección…"
+        : dirEl && dirEl.value.trim().length >= 5 && geo.estado === "error" ? "No hemos podido situar tu dirección: te confirmamos el envío"
+        : "Escribe tu dirección para calcular el envío")
+      : typeof env === "number" ? (env === 0 ? "✓ Envío gratis a tu zona" : "Envío a tu zona: " + euros(env))
       : env === null ? "De momento no llegamos a tu zona" : "";
-    if (conEnvio) t += env;
-    totalEl.textContent = euros(t);
+    t += sumaEnvio(env);
+    totalEl.textContent = euros(t) + (env === "?" ? " + envío" : "");
 
     // Botón «Pedir» de la cabecera (siempre visible): con platos, lleva al pedido y muestra el total
     var hayPedido = ls.length > 0, botonPedir = $("#cabecera-pedir");
@@ -544,7 +602,8 @@
     }
   }
 
-  cpEl.addEventListener("input", pintar);
+  cpEl.addEventListener("input", function () { buscarDireccion(); pintar(); });
+  if (dirEl) dirEl.addEventListener("input", function () { buscarDireccion(); pintar(); });
 
   /* ---------- Formulario ---------- */
   var form = $("#pedido-form"), errorEl = $("#pedido-error"), okEl = $("#pedido-ok");
@@ -643,7 +702,7 @@
         : "- " + p.cantidad + " x " + p.nombre + " (" + euros(p.precio * p.cantidad) + ")\n";
     });
     var env = envioDe(d.cp);
-    t += "\nPlatos: " + euros(total()) + "\nEnvío: " + precioEnvio(env) + "\nTotal (IVA incluido): " + euros(total() + env) + "\n\n";
+    t += "\nPlatos: " + euros(total()) + "\nEnvío: " + precioEnvio(env) + "\nTotal (IVA incluido): " + euros(total() + sumaEnvio(env)) + (env === "?" ? " + envío" : "") + "\n\n";
     t += "Día: " + fechaBonita(d.fecha) + "\nHora: " + d.hora + "\n";
     t += "Dirección: " + d.direccion + ", " + d.cp + (d.cp === "28109" ? " La Moraleja (Alcobendas)" : " Madrid") + "\n";
     t += "Nombre: " + d.nombre + "\nTeléfono: " + d.telefono + "\n";
@@ -701,7 +760,7 @@
       notas_html: d.notas ? '<tr><td width="96" valign="top" style="padding:7px 0;font-size:12px;letter-spacing:1px;color:#9a8a7e;text-transform:uppercase;font-family:Arial,Helvetica,sans-serif">Notas</td><td style="padding:7px 0;font-size:15px;color:#362b29;font-family:Arial,Helvetica,sans-serif">' + esc(d.notas) + "</td></tr>" : "",
       subtotal: euros(total()),
       envio: precioEnvio(env),
-      total: euros(total() + env),
+      total: euros(total() + sumaEnvio(env)) + (env === "?" ? " + envío" : ""),
       lineas_html: lineasHtml(),
       pedido_texto: textoPedido(),
       recogida: C.recogidaPaellera || "",
